@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Shooting Angle Probability Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #222;
+            color: #fff;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            margin-bottom: 10px;
+        }
+        #game-container {
+            position: relative;
+            width: 600px;
+            height: 500px;
+            background-color: #38733c;
+            margin: 20px auto;
+            border: 5px solid #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+        /* Football Pitch Markings */
+        .goal {
+            position: absolute;
+            top: 0;
+            left: 225px;
+            width: 150px;
+            height: 20px;
+            background-color: #fff;
+            border-bottom: 3px solid #777;
+        }
+        .penalty-box {
+            position: absolute;
+            top: 0;
+            left: 100px;
+            width: 400px;
+            height: 150px;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            border-top: none;
+        }
+        /* Game Elements */
+        #ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #fff;
+            border-radius: 50%;
+            bottom: 50px;
+            left: 290px;
+            transition: all 0.5s ease-out;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        #ball::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-conic-gradient(#000 0% 25%, transparent 0% 50%) 50% / 8px 8px;
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+        /* UI Panels */
+        #stats {
+            font-size: 18px;
+            margin: 15px;
+            background: #333;
+            padding: 10px;
+            display: inline-block;
+            border-radius: 5px;
+        }
+        .hud {
+            display: flex;
+            justify-content: space-around;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #111;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        #message {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 15px;
+            height: 35px;
+        }
+        .instructions {
+            color: #ccc;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Angle & Probability Football Simulator</h1>
+    <p class="instructions">Click anywhere on the green pitch to place the ball, then click "Take Shot"!</p>
+
+    <div class="hud">
+        <div>Angle to Goal: <span id="angle-display" style="color: #4dabf7;">0°</span></div>
+        <div>Estimated Chance: <span id="prob-display" style="color: #cc5de8;">0%</span></div>
+        <div>Score: <span id="score-display" style="color: #51cf66;">0</span> / <span id="shots-display">0</span></div>
+    </div>
+
+    <div id="game-container" onclick="moveBall(event)">
+        <div class="goal"></div>
+        <div class="penalty-box"></div>
+        <div id="ball"></div>
+    </div>
+
+    <button id="shoot-btn" onclick="takeShot()" style="padding: 12px 30px; font-size: 18px; background-color: #ff922b; border: none; border-radius: 5px; color: white; cursor: pointer; font-weight: bold;">TAKE SHOT</button>
+
+    <div id="message"></div>
+
+    <script>
+        // Game State
+        let ballX = 300; // Center of the pitch
+        let ballY = 450; // Near bottom
+        let totalShots = 0;
+        let totalGoals = 0;
+        let currentProbability = 0;
+        let isShooting = false;
+
+        const ball = document.getElementById('ball');
+        const goalX = 300; // Center of the
